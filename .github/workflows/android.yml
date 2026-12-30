@@ -1,0 +1,51 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to publish the APK as a release
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Keep the models between builds
+        uses: actions/cache@v4
+        with:
+          path: android/app/src/main/assets
+          key: models-4474605a4336-aceebff282d0
+      - name: Download the models
+        run: |
+          mkdir -p android/app/src/main/assets && cd android/app/src/main/assets
+          [ -f pose.onnx ] || curl -sSfL --retry 5 -o pose.onnx https://huggingface.co/dfki-av/spinepose/resolve/main/spinepose-m_32xb256-10e_simspine-256x192.onnx
+          [ -f finder.onnx ] || curl -sSfL --retry 5 -o finder.onnx https://huggingface.co/saifkhichi96/opendetect/resolve/main/rfdetr/rfdetr_n_v142_384x384.onnx
+          sha256sum -c - <<'SUMS'
+          4474605a4336754e2ee55e4178d531ed70bb2f1661cf69e41570cb65804bf392  pose.onnx
+          aceebff282d046fae831217136c4c0ce91fb28a6b834dfd48f3a3f46fddc1d9e  finder.onnx
+          SUMS
+      - name: Test and build
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk slouch.apk
+          gh release create "app-$GITHUB_RUN_NUMBER" slouch.apk --target "$GITHUB_SHA" --title "Slouch 0.1.$GITHUB_RUN_NUMBER" --notes "Open this page on the phone and tap slouch.apk."

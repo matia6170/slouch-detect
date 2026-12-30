@@ -1,0 +1,21 @@
+# Private: stream address and any password, and your own upright baseline
+config.toml
+baseline.json
+
+# Video and anything derived from it stays on this PC
+recordings/
+results/
+*.avi
+*.mp4
+
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Android build output and models (the cloud build downloads them)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.onnx
+*.apk

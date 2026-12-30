@@ -1,0 +1,5 @@
+spinepose[gpu]==2.1.0
+onnxruntime-gpu==1.32.0
+nvidia-curand==10.4.5.76  # needed by the CUDA provider, but nothing pulls it in
+matplotlib==3.11.2
+pytest==9.2.0

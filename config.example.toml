@@ -1,0 +1,40 @@
+# Copy to config.toml (git-ignored) and fill in your own values.
+
+[camera]
+# LensCast MJPEG: http://PHONE_IP:8080/stream   RTSP: rtsp://PHONE_IP:8554/...
+url = "http://PHONE_IP:8080/stream"
+username = ""
+password = ""
+
+[pose]
+mode = "medium"          # small, medium, large, xlarge
+device = "gpu"           # "gpu" stops with an error if CUDA is not really in use; or "cpu"
+min_confidence = 0.5     # SpinePose's own drawing threshold
+facing = "auto"          # auto, left or right: which way you face in the picture
+
+[smoothing]              # One Euro filter, applied to each point
+min_cutoff_hz = 1.0
+beta = 0.0
+reset_after_gap_s = 0.5
+
+[record]
+seconds = 60
+countdown = 10
+
+# The numbers below are starting guesses, not medical limits.
+[score]                  # 100 points at `full`, 0 at `zero`; the worse of the two angles counts
+low_back_full = 8        # bend of the lower back at L1, in degrees; 60 points at 14
+low_back_zero = 23
+head_full = 11           # neck-to-ear line from vertical, in degrees forward; 60 points at 25
+head_zero = 46
+max_turn = 0.55          # shoulder width / torso length: above this you are not side-on
+slouch_below = 60        # slouching means staying below this score...
+slouch_after_s = 120     # ...for this long
+recover_s = 5            # a rise above slouch_below only counts once it lasts this long
+away_s = 30              # not visible for this long means you left; the slouch timer restarts
+
+[movement]
+full_min = 20            # 100 points if you changed position within this many minutes
+zero_min = 60            # 0 points after this many
+change = 0.15            # how far ear, shoulder or hip must move, in torso lengths
+hold_s = 5               # how long the new position must last
